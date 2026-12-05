@@ -72,7 +72,7 @@ int main()
 	glm::mat4 model = glm::mat4(1.0f);
 	glUniformMatrix4fv(shaderProgram.modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
-	glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+	glClearColor(0.0f, 0.0f, 0.1f, 1.0f);
 	while (!glfwWindowShouldClose(window))
 	{
 		// Clear both color and depth buffers every frame

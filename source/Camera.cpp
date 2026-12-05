@@ -58,7 +58,7 @@ void Camera::Use()
 
 	glm::vec3 flatFront = glm::normalize(glm::vec3(cameraFront.x, 0.0f, cameraFront.z));
 
-	float cameraSpeed = 2.5f * deltaTime;
+	float cameraSpeed = 1.5f * deltaTime;
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 		cameraPos += cameraSpeed * flatFront;
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
