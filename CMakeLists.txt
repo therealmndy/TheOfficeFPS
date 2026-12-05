@@ -7,7 +7,7 @@ endif()
 
 project ("TheOfficeFPS")
 
-add_executable (TheOfficeFPS "source/Main.cpp" "source/glad.c" "source/Shader.cpp" "source/Texture.cpp" "source/Camera.cpp" "source/Game.cpp"  "source/Camera.h" "source/Game.h"  "source/Shader.h" "source/Texture.h")
+add_executable (TheOfficeFPS "source/Main.cpp" "source/glad.c" "source/Shader.cpp" "source/Texture.cpp" "source/Camera.cpp" "source/Game.cpp"  "source/Camera.h" "source/Game.h"  "source/Shader.h" "source/Texture.h" "source/Data.h")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/glfw")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/glm")
 
