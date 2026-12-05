@@ -16,6 +16,10 @@ public:
 	{
 		return shaderProgram;
 	}
+
+	GLint modelLoc;
+	GLint viewLoc;
+	GLint projLoc;
 private:
 	GLuint vertexShader;
 	GLuint fragmentShader;

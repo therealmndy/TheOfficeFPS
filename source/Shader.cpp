@@ -57,6 +57,14 @@ void Shader::Create(const char* vertexShaderPath, const char* fragmentShaderPath
 
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
+
+	modelLoc = glGetUniformLocation(shaderProgram, "model");
+	viewLoc = glGetUniformLocation(shaderProgram, "view");
+	projLoc = glGetUniformLocation(shaderProgram, "projection");
+
+	Use();
+	glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
+
 }
 
 void Shader::Use()

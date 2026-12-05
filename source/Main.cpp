@@ -7,11 +7,12 @@
 #include "Shader.h"
 #include "Texture.h"
 #include "Data.h"
+#include "Camera.h"
 
 int main()
 {
 	glfwInit();
-	GLFWwindow* window = glfwCreateWindow(1000, 800, "The Office FPS", nullptr, nullptr);
+	window = glfwCreateWindow(1000, 800, "The Office FPS", nullptr, nullptr);
 	if (!window)
 	{
 		std::cerr << "Failed to create GLFW window" << std::endl;
@@ -24,10 +25,15 @@ int main()
 
 	gladLoadGL();
 
-	glEnable(GL_DEPTH_TEST);
-
 	Shader shaderProgram = Shader();
 	Texture texture = Texture();
+	Camera camera = Camera();
+
+	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetWindowUserPointer(window, &camera);
+	glfwSetCursorPosCallback(window, Camera::mouse_callback);
+
+	glEnable(GL_DEPTH_TEST);
 
 	std::string vertexShaderFile = shaderProgram.get_file_contents("shader/Shader.vert");
 	std::string fragmentShaderFile = shaderProgram.get_file_contents("shader/Shader.frag");
@@ -56,32 +62,25 @@ int main()
 
 	texture.Create();
 
-	glm::mat4 view = glm::mat4(1.0f);
-	view = glm::translate(view, glm::vec3(0.0f, 0.0f, -3.0f));
-
-	glm::mat4 projection = glm::perspective(glm::radians(45.0f), 1000.0f / 800.0f, 0.1f, 100.0f);
+	camera.Create();
 
 	shaderProgram.Use();
-	glUniform1i(glGetUniformLocation(shaderProgram.ID(), "ourTexture"), 0);
 
-	GLint modelLoc = glGetUniformLocation(shaderProgram.ID(), "model");
-	GLint viewLoc = glGetUniformLocation(shaderProgram.ID(), "view");
-	GLint projLoc = glGetUniformLocation(shaderProgram.ID(), "projection");
+	glUniformMatrix4fv(shaderProgram.viewLoc, 1, GL_FALSE, glm::value_ptr(camera.view));
+	glUniformMatrix4fv(shaderProgram.projLoc, 1, GL_FALSE, glm::value_ptr(camera.projection));
 
-	glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
-	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
+	glm::mat4 model = glm::mat4(1.0f);
+	glUniformMatrix4fv(shaderProgram.modelLoc, 1, GL_FALSE, glm::value_ptr(model));
 
 	glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 	while (!glfwWindowShouldClose(window))
 	{
 		// Clear both color and depth buffers every frame
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
 		shaderProgram.Use();
 
-		glm::mat4 model = glm::mat4(1.0f);
-		model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
+		camera.Use();
+		glUniformMatrix4fv(shaderProgram.viewLoc, 1, GL_FALSE, glm::value_ptr(camera.view));
 
 		texture.Use();
 		glBindVertexArray(vao);
