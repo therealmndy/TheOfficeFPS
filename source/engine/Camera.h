@@ -15,6 +15,8 @@ public:
 	void Create();
 	void Use();
 
+	glm::vec3 GetPosition() const { return cameraPos; }
+
 	glm::mat4 projection;
 	glm::mat4 view;
 private:

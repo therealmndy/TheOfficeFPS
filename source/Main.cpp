@@ -14,71 +14,92 @@
 
 int main()
 {
-	//Initializations
-	Window gameWindow = Window();
-	Shader shaderProgram = Shader();
-	Camera camera = Camera();
+	// Initializations
+	Window gameWindow;
+	Shader lightingShader;
+	Shader lightCubeShader;
+	Camera camera;
 
-	//Window creation
+	// Window creation
 	gameWindow.Create(1000, 800, "The Office FPS");
 
-	//Cube Init
+	// Cube mesh (shared by both scene objects and the light cube)
 	Mesh cubeMesh;
 	cubeMesh.Create(vertices, sizeof(vertices), 36);
 
-	//Logo Texture Init
+	// Logo texture init
 	Texture logoTexture;
 	logoTexture.Create("assets/logo.png");
 
+	// Scene objects (only actual world objects, not the light source)
 	std::vector<RenderObjects> sceneObjects = {
-		// Floor slab (reuses cubeMesh, scaled wide and flat)
-		{ &cubeMesh, &logoTexture,     { 0.0f, -1.0f,  0.0f }, { 0.0f,  0.0f, 0.0f }, { 10.0f, 0.2f, 10.0f } },
-		// Crate 1
-		{ &cubeMesh, &logoTexture, { 0.0f, -0.4f,  0.0f }, { 0.0f,  0.0f, 0.0f }, {  1.0f, 1.0f,  1.0f } },
-		// Crate 2 (rotated and stacked slightly behind)
-		{ &cubeMesh, &logoTexture, { 1.4f, -0.4f, -1.5f }, { 0.0f, 35.0f, 0.0f }, {  1.0f, 1.0f,  1.0f } }
+		{ &cubeMesh, &logoTexture, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } }
 	};
 
-	//Input Code
+	// Input setup
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 	glfwSetWindowUserPointer(window, &camera);
 	glfwSetCursorPosCallback(window, Camera::mouse_callback);
+	// 1. Object lighting shader (uses BasicLight.frag)
+	std::string litVert = lightingShader.get_file_contents("shader/BasicLight.vert");
+	std::string litFrag = lightingShader.get_file_contents("shader/BasicLight.frag");
+	lightingShader.Create(litVert.c_str(), litFrag.c_str());
 
-	//Shader Code
-	std::string vertexShaderFile = shaderProgram.get_file_contents("shader/Shader.vert");
-	std::string fragmentShaderFile = shaderProgram.get_file_contents("shader/Shader.frag");
-	shaderProgram.Create(vertexShaderFile.c_str(), fragmentShaderFile.c_str());
+	// 2. Light source cube shader (must use LightSource.frag)
+	std::string lightCubeFrag = lightCubeShader.get_file_contents("shader/LightSource.frag");
+	lightCubeShader.Create(litVert.c_str(), lightCubeFrag.c_str());
 
-	//Camera Code
 	camera.Create();
-	shaderProgram.Use();
-	shaderProgram.SetMat4("view", camera.view);
-	shaderProgram.SetMat4("projection", camera.projection);
-	glm::mat4 model = glm::mat4(1.0f);
+
+	lightingShader.Use();
+	lightingShader.SetVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+	lightingShader.SetVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
+	lightingShader.SetVec3("lightPos", lightPos); // Must be set on lightingShader, not lightCubeShader
+	lightingShader.SetMat4("projection", camera.projection);
+
+	lightCubeShader.Use();
+	lightCubeShader.SetMat4("projection", camera.projection);
 
 	glClearColor(0.0f, 0.0f, 0.1f, 1.0f);
 	while (!glfwWindowShouldClose(window))
 	{
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-		shaderProgram.Use();
 		camera.Use();
-		shaderProgram.SetMat4("view", camera.view);
+
+		// Pass 1: Render scene objects using the lighting shader
+		lightingShader.Use();
+		lightingShader.SetMat4("view", camera.view);
 
 		for (const RenderObjects& obj : sceneObjects)
 		{
-			if (!obj.mesh || !obj.texture) continue;
+			if (!obj.mesh) continue;
 
-			obj.texture->Use();
-			glm::mat4 model = obj.GetModelMatrix();
-			shaderProgram.SetMat4("model", model);
+			if (obj.texture)
+				obj.texture->Use();
+
+			lightingShader.SetMat4("model", obj.GetModelMatrix());
 			obj.mesh->Draw();
 		}
+
+		// Pass 2: Render the white light source cube at lightPos
+		lightCubeShader.Use();
+		lightCubeShader.SetMat4("view", camera.view);
+
+		glm::mat4 lightModel = glm::mat4(1.0f);
+		lightModel = glm::translate(lightModel, lightPos);
+		lightModel = glm::scale(lightModel, glm::vec3(0.2f));
+		lightCubeShader.SetMat4("model", lightModel);
+
+		cubeMesh.Draw();
 
 		gameWindow.Use();
 	}
 
-	shaderProgram.Destroy();
+	cubeMesh.Delete();
+	logoTexture.Delete();
+	lightingShader.Destroy();
+	lightCubeShader.Destroy();
 	gameWindow.Delete();
 
 	return 0;
