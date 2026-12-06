@@ -7,7 +7,7 @@ endif()
 
 project ("TheOfficeFPS")
 
-add_executable (TheOfficeFPS "source/Main.cpp" "source/glad.c" "source/Shader.cpp" "source/Texture.cpp" "source/Camera.cpp" "source/Game.cpp"  "source/Camera.h" "source/Game.h"  "source/Shader.h" "source/Texture.h" "source/Data.h")
+add_executable (TheOfficeFPS "source/Main.cpp" "source/glad.c" "source/engine/Shader.cpp" "source/engine/Texture.cpp" "source/engine/Camera.cpp" "source/Game.cpp"  "source/engine/Camera.h" "source/Game.h"  "source/engine/Shader.h" "source/engine/Texture.h" "source/Data.h" "source/engine/Mesh.h" "source/engine/Mesh.cpp" "source/engine/RenderScene.h" "source/engine/Window.cpp" "source/engine/Window.h")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/glfw")
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/glm")
 
@@ -27,10 +27,10 @@ target_link_libraries(TheOfficeFPS PUBLIC
 )
 
 add_custom_command(TARGET TheOfficeFPS POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/container.png"
-        "$<TARGET_FILE_DIR:TheOfficeFPS>/container.png"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${CMAKE_CURRENT_SOURCE_DIR}/source/shader"
+        "${CMAKE_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:TheOfficeFPS>/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/source/shader"
         "$<TARGET_FILE_DIR:TheOfficeFPS>/shader"
 )

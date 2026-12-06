@@ -6,7 +6,7 @@
 class Texture
 {
 public:
-	void Create();
+	void Create(const char* path);
 	void Use();
 	void Delete();
 private:

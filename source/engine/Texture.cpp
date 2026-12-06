@@ -3,7 +3,7 @@
 
 #include "Texture.h"
 
-void Texture::Create()
+void Texture::Create(const char* path)
 {
 	glGenTextures(1, &texture);
 	glBindTexture(GL_TEXTURE_2D, texture);
@@ -15,7 +15,7 @@ void Texture::Create()
 
 	stbi_set_flip_vertically_on_load(true);
 
-	unsigned char* data = stbi_load("container.png", &width, &height, &nrChannels, 0);
+	unsigned char* data = stbi_load(path, &width, &height, &nrChannels, 0);
 	if (data)
 	{
 		GLenum format = (nrChannels == 4) ? GL_RGBA : GL_RGB;

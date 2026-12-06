@@ -58,10 +58,11 @@ void Shader::Create(const char* vertexShaderPath, const char* fragmentShaderPath
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 
-	modelLoc = glGetUniformLocation(shaderProgram, "model");
-	viewLoc = glGetUniformLocation(shaderProgram, "view");
-	projLoc = glGetUniformLocation(shaderProgram, "projection");
+	GetUniformLocation("model");
+	GetUniformLocation("view");
+	GetUniformLocation("projection");
 
+	uniformCache.clear();
 	Use();
 	glUniform1i(glGetUniformLocation(shaderProgram, "ourTexture"), 0);
 
@@ -76,3 +77,24 @@ void Shader::Destroy()
 {
 	glDeleteProgram(shaderProgram);
 }
+
+void Shader::SetMat4(const std::string& name, const glm::mat4& matrix)
+{
+	glUniformMatrix4fv(GetUniformLocation(name), 1, GL_FALSE, glm::value_ptr(matrix));
+}
+
+GLint Shader::GetUniformLocation(const std::string& name)
+{
+	auto it = uniformCache.find(name);
+	if (it != uniformCache.end())
+		return it->second;
+
+	GLint location = glGetUniformLocation(shaderProgram, name.c_str());
+	if (location == -1)
+		std::cout << "WARNING::SHADER::UNIFORM_NOT_FOUND" << name << std::endl;
+
+	uniformCache[name] = location;
+	return location;
+}
+
+

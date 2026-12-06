@@ -15,7 +15,6 @@ public:
 	void Create();
 	void Use();
 
-	glm::mat4 model;
 	glm::mat4 projection;
 	glm::mat4 view;
 private:

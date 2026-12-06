@@ -2,6 +2,8 @@
 
 #include <iostream>
 #include "glad/glad/glad.h"
+#include <glm/glm.hpp>
+#include <glm/gtc/type_ptr.hpp>
 
 class Shader
 {
@@ -12,16 +14,18 @@ public:
 	void Use();
 	void Destroy();
 
+	void SetMat4(const std::string& name, const glm::mat4& matrix);
+
 	GLuint ID()
 	{
 		return shaderProgram;
 	}
-
-	GLint modelLoc;
-	GLint viewLoc;
-	GLint projLoc;
 private:
+	GLint GetUniformLocation(const std::string& name);
+
 	GLuint vertexShader;
 	GLuint fragmentShader;
 	GLuint shaderProgram;
+
+	std::unordered_map<std::string, GLint> uniformCache;
 };

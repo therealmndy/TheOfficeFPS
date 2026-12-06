@@ -47,7 +47,6 @@ void Camera::Create()
 
 	projection = glm::perspective(glm::radians(45.0f), 1000.0f / 800.0f, 0.1f, 100.0f);
 	view = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
-	model = glm::mat4(1.0f);
 }
 
 void Camera::Use()
