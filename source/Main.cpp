@@ -52,9 +52,9 @@ int main()
 	camera.Create();
 
 	lightingShader.Use();
-	lightingShader.SetVec3("objectColor", glm::vec3(1.0f, 0.5f, 0.31f));
+	lightingShader.SetInt("texture_diffuse1", 0);
 	lightingShader.SetVec3("lightColor", glm::vec3(1.0f, 1.0f, 1.0f));
-	lightingShader.SetVec3("lightPos", lightPos); // Must be set on lightingShader, not lightCubeShader
+	lightingShader.SetVec3("lightPos", lightPos);
 	lightingShader.SetMat4("projection", camera.projection);
 
 	lightCubeShader.Use();
